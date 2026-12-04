@@ -1,4 +1,4 @@
-// rqtv.net - patch remoto oficial versão 1.1 (Relógio TK90X)
+// rqtv.net - patch remoto oficial versão 1.2 (Relógio TK90X + Margem Emissora)
 
 // ==========================================
 // RELÓGIO TK90X - AGENDA DE LIVES (SMART TV & CELULAR)
@@ -32,8 +32,9 @@
       listaAg.forEach(function(item) {
         var ts = Number(item[0]);
         var vid = String(item[1] || '');
+        var tsEntrada = ts + 90; // +90s de margem para a emissora abrir o sinal ao vivo
         var chave = numAtual + '_' + vid + '_' + ts;
-        if (vid && ts && agoraSeg >= ts && !jaDisparou[chave]) {
+        if (vid && ts && agoraSeg >= tsEntrada && !jaDisparou[chave]) {
           jaDisparou[chave] = true;
           var hostYt = ['www', 'youtube', 'com'].join('.');
           var orig = encodeURIComponent(window.location.origin || (PROTO + ['rqtv', 'net'].join('.')));
