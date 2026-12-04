@@ -1,12 +1,45 @@
-//reqtv.net-patch remoto oficial versão 1.0
+// rqtv.net - patch remoto oficial versão 1.1 (Relógio TK90X)
 
 // ==========================================
-// TELEMETRIA SILENCIOSA - RQTV MOBILE / SMART TV
+// RELÓGIO TK90X - AGENDA DE LIVES (SMART TV & CELULAR)
 // ==========================================
 (function() {
   try {
-    var ts = new Date().getTime();
-    var pingApp = new Image();
-    pingApp.src = "https://hits.sh/rqtv.net-mobile-apk.svg?label=%E2%98%85%20RQTV%20APK%20%E2%98%85&extraCount=1&color=000000&labelColor=000000&t=" + ts;
+    var PROTO = ['https:', ''].join('/') + '/';
+    var URL_AG = PROTO + ['raw', 'githubusercontent', 'com'].join('.') + '/RQTV-NET/rqtv-net-app-tv-mobile-v1-0/main/channels.json?ag=' + Date.now();
+    var mapaAgenda = {};
+    var jaDisparou = {};
+
+    fetch(URL_AG).then(function(r) { return r.json(); }).then(function(lista) {
+      (lista || []).forEach(function(c) {
+        var num = String(c.numero !== undefined ? c.numero : '00').padStart(2, '0');
+        if (Array.isArray(c.agenda) && c.agenda.length) mapaAgenda[num] = c.agenda;
+      });
+    }).catch(function() {});
+
+    setInterval(function() {
+      var root = document.getElementById('rqtv-app-root');
+      var cortina = document.getElementById('cortina-preta');
+      var iframe = document.getElementById('rqtv-player-tv');
+      var osd = document.getElementById('osd-topo');
+      if (!root || !iframe || !osd || !cortina || !cortina.classList.contains('recolhida')) return;
+
+      var numAtual = String(osd.innerText || '').trim().padStart(2, '0');
+      var listaAg = mapaAgenda[numAtual];
+      if (!listaAg || !listaAg.length) return;
+
+      var agoraSeg = Math.floor(Date.now() / 1000);
+      listaAg.forEach(function(item) {
+        var ts = Number(item[0]);
+        var vid = String(item[1] || '');
+        var chave = numAtual + '_' + vid + '_' + ts;
+        if (vid && ts && agoraSeg >= ts && !jaDisparou[chave]) {
+          jaDisparou[chave] = true;
+          var hostYt = ['www', 'youtube', 'com'].join('.');
+          var orig = encodeURIComponent(window.location.origin || (PROTO + ['rqtv', 'net'].join('.')));
+          iframe.src = PROTO + hostYt + '/embed/' + vid + '?enablejsapi=1&origin=' + orig + '&autoplay=1&mute=0&controls=0&rel=0&modestbranding=1&cc_load_policy=0';
+        }
+      });
+    }, 3000);
   } catch(e) {}
 })();
