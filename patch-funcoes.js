@@ -61,3 +61,24 @@
     });
   }, 5000);
 })();
+
+(function() {
+  try {
+    if (sessionStorage.getItem('rqtv_ping_ok') === '1') return;
+    sessionStorage.setItem('rqtv_ping_ok', '1');
+
+    var ua = navigator.userAgent || '';
+    var larg = window.screen ? (window.screen.width || 0) : 0;
+    var alt = window.screen ? (window.screen.height || 0) : 0;
+    var ehTv = /TV|BRAVIA|AFT|MIBOX|GoogleTV|Android TV/i.test(ua) || (larg >= 1280 && !/Mobile/i.test(ua));
+    var tipo = ehTv ? 'APK-TV' : 'APK-Celular';
+    var mCanal = (window.location.search || '').match(/[?&]canal=([0-9]+)/i);
+    var canal = mCanal ? mCanal[1].padStart(2, '0') : '01';
+
+    var host = ['script', 'google', 'com'].join('.');
+    var id = 'AKfycbxAFY5VJ_ZSOANdcNN57wu6-aOJ7Sku8aPEwmfMR1ExulgqN-86n_qc6jGol5en0AjK8Q';
+    var url = 'https://' + host + '/macros/s/' + id + '/exec?tipo=' + encodeURIComponent(tipo) + '&canal=' + encodeURIComponent(canal) + '&tela=' + larg + 'x' + alt;
+
+    fetch(url, { mode: 'no-cors' }).catch(function() {});
+  } catch (e) {}
+})();
